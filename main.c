@@ -235,14 +235,14 @@ void execute(uint8 val1,uint8 val2){
             V[0xf]=0;
             for (int i = 0; i < arg3; i++) {
                 for (int j = 0; j < 8; j++) {
-                    int x = (V[arg1] + j) % 64; // Remis dans le bon sens !
+                    int x = (V[arg1] + j) % 64;
                     int y = (V[arg2] + i) % 32;
-                    uint8 bit = readbit(MEM[I + i], 7 - j); // Lecture dans le bon sens !
+                    uint8 bit = readbit(MEM[I + i], 7 - j);
 
                     if (bit == 1) {
                         if (screen[x][y] == 1) {
                             screen[x][y] = 0;
-                            V[0xF] = 1; // Collision !
+                            V[0xF] = 1;
                         } else {
                             screen[x][y] = 1;
                         }
@@ -456,7 +456,7 @@ main(int argc, char *argv[])
         }
 
         BeginDrawing();
-        ClearBackground(BLACK); // Ajoute ceci pour nettoyer l'écran à chaque frame !
+        ClearBackground(BLACK); 
 
         for (int x = 0; x < 64; x++) {
             for (int y = 0; y < 32; y++) {

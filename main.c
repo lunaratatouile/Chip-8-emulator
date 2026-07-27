@@ -324,6 +324,27 @@ void execute(uint8 val1,uint8 val2){
 
     }
 }
+
+int frequency = 880;
+int audioSampleRate = 44100;
+float phase = 0.0f;
+
+void SineWaveCallback(void *bufferData, unsigned int frames) {
+    int16_t *buffer = (int16_t *)bufferData;
+
+    float phaseIncrement = (2.0f * PI * frequency) / (float)audioSampleRate;
+
+    for (unsigned int i = 0; i < frames; i++) {
+        buffer[i] = (int16_t)(8000.0f * sinf(phase));
+
+        phase += phaseIncrement;
+
+        if (phase >= 2.0f * PI) {
+            phase -= 2.0f * PI;
+        }
+    }
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -337,6 +358,11 @@ main(int argc, char *argv[])
 	fread(&MEM[0x200], 1, 0xE00, f);
 	int scale = 15;
 	InitWindow(64 * scale, 32 * scale, "CHIP-8");
+	InitAudioDevice();
+	SetAudioStreamBufferSizeDefault(4096);
+	AudioStream beepStream = LoadAudioStream(44100, 16, 1);
+	SetAudioStreamCallback(beepStream, SineWaveCallback);
+    uint8 isPlayingSound = 0;
     SetTargetFPS(500);
     while(!WindowShouldClose()){
 
@@ -443,10 +469,21 @@ main(int argc, char *argv[])
         timeaccumulator += GetFrameTime();
         while (timeaccumulator >= 1.0f / 60.0f)
         {
-            if (delay > 0)
+            if (delay > 0){
                 delay--;
-            if (sound > 0)
-                sound--;
+            }
+            if (sound > 0) {
+                    sound--;
+                    if (isPlayingSound == 0) {
+                        PlayAudioStream(beepStream);
+                        isPlayingSound = 1;
+                    }
+                } else {
+                    if (isPlayingSound == 1) {
+                        PauseAudioStream(beepStream);
+                        isPlayingSound = 0;
+                    }
+                }
             timeaccumulator -= 1.0f / 60.0f;
         }
 
@@ -456,7 +493,7 @@ main(int argc, char *argv[])
         }
 
         BeginDrawing();
-        ClearBackground(BLACK); 
+        ClearBackground(BLACK);
 
         for (int x = 0; x < 64; x++) {
             for (int y = 0; y < 32; y++) {
@@ -468,4 +505,6 @@ main(int argc, char *argv[])
         EndDrawing();
     }
     CloseWindow();
+    UnloadAudioStream(beepStream);
+    CloseAudioDevice();
 }
